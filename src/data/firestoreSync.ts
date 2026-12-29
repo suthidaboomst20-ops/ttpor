@@ -416,16 +416,24 @@ export const ensureUserWorkspace = async (
 ): Promise<{ specialtiesList: string[]; autoSave: boolean } | null> => {
   const path = `users/${uid}`;
   const ref = doc(db, 'users', uid);
+
+  let snap;
   try {
-    const snap = await getDoc(ref);
-    if (snap.exists()) {
-      const data = snap.data();
-      return {
-        specialtiesList: Array.isArray(data.specialtiesList) ? data.specialtiesList : specialtiesList,
-        autoSave: typeof data.autoSave === 'boolean' ? data.autoSave : autoSave,
-      };
-    }
-    const cleanSpecs = specialtiesList.slice(0, 50).map(s => clampStr(s, 120)).filter(Boolean);
+    snap = await getDoc(ref);
+  } catch (err) {
+    handleFirestoreError(err, OperationType.GET, path);
+  }
+
+  if (snap.exists()) {
+    const data = snap.data();
+    return {
+      specialtiesList: Array.isArray(data.specialtiesList) ? data.specialtiesList : specialtiesList,
+      autoSave: typeof data.autoSave === 'boolean' ? data.autoSave : autoSave,
+    };
+  }
+
+  const cleanSpecs = specialtiesList.slice(0, 50).map(s => clampStr(s, 120)).filter(Boolean);
+  try {
     await setDoc(ref, {
       ownerId: uid,
       displayName: clampStr(displayName || 'เจ้าหน้าที่ห้องผ่าตัด', 120),
@@ -437,7 +445,7 @@ export const ensureUserWorkspace = async (
     });
     return null;
   } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, path);
+    handleFirestoreError(err, OperationType.CREATE, path);
   }
 };
 

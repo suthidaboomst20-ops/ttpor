@@ -257,7 +257,7 @@ service cloud.firestore {
     // Collection Match Blocks (Exhaustive across firebase-blueprint.json)
     // =========================================================================
     match /users/{userId} {
-      allow get: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+      allow get: if isOwner(userId) && isValidId(userId) && (resource == null || existing().ownerId == request.auth.uid);
       allow list: if false;
       allow create: if isOwner(userId) && isValidId(userId) &&
         isValidWorkspace(incoming(), userId) &&
@@ -275,7 +275,7 @@ service cloud.firestore {
       allow delete: if false;
 
       match /cases/{caseId} {
-        allow get: if isOwner(userId) && isValidId(caseId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow get: if isOwner(userId) && isValidId(caseId) && (resource == null || existing().ownerId == request.auth.uid) && workspaceExists(userId);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
         allow create: if isOwner(userId) && isValidId(caseId) &&
           isValidSurgeryCase(incoming(), userId, caseId) &&
@@ -303,7 +303,7 @@ service cloud.firestore {
       }
 
       match /categories/{categoryId} {
-        allow get: if isOwner(userId) && isValidId(categoryId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow get: if isOwner(userId) && isValidId(categoryId) && (resource == null || existing().ownerId == request.auth.uid) && workspaceExists(userId);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
         allow create: if isOwner(userId) && isValidId(categoryId) &&
           isValidCategory(incoming(), userId, categoryId) &&
@@ -324,7 +324,7 @@ service cloud.firestore {
       }
 
       match /procedures/{procId} {
-        allow get: if isOwner(userId) && isValidId(procId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow get: if isOwner(userId) && isValidId(procId) && (resource == null || existing().ownerId == request.auth.uid) && workspaceExists(userId);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
         allow create: if isOwner(userId) && isValidId(procId) &&
           isValidProcedureMaster(incoming(), userId, procId) &&
@@ -345,7 +345,7 @@ service cloud.firestore {
       }
 
       match /incidents/{incidentId} {
-        allow get: if isOwner(userId) && isValidId(incidentId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow get: if isOwner(userId) && isValidId(incidentId) && (resource == null || existing().ownerId == request.auth.uid) && workspaceExists(userId);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
         allow create: if isOwner(userId) && isValidId(incidentId) &&
           isValidIncident(incoming(), userId, incidentId) &&
@@ -373,7 +373,7 @@ service cloud.firestore {
       }
 
       match /directOperations/{entryId} {
-        allow get: if isOwner(userId) && isValidId(entryId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow get: if isOwner(userId) && isValidId(entryId) && (resource == null || existing().ownerId == request.auth.uid) && workspaceExists(userId);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
         allow create: if isOwner(userId) && isValidId(entryId) &&
           isValidDirectOperation(incoming(), userId, entryId) &&
@@ -394,7 +394,7 @@ service cloud.firestore {
       }
 
       match /customOperations/{opId} {
-        allow get: if isOwner(userId) && isValidId(opId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow get: if isOwner(userId) && isValidId(opId) && (resource == null || existing().ownerId == request.auth.uid) && workspaceExists(userId);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
         allow create: if isOwner(userId) && isValidId(opId) &&
           isValidCustomOperation(incoming(), userId, opId) &&
@@ -415,7 +415,7 @@ service cloud.firestore {
       }
 
       match /opAdjustments/{adjId} {
-        allow get: if isOwner(userId) && isValidId(adjId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow get: if isOwner(userId) && isValidId(adjId) && (resource == null || existing().ownerId == request.auth.uid) && workspaceExists(userId);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
         allow create: if isOwner(userId) && isValidId(adjId) &&
           isValidOperationAdjustment(incoming(), userId, adjId) &&
@@ -436,7 +436,7 @@ service cloud.firestore {
       }
 
       match /templates/{templateId} {
-        allow get: if isOwner(userId) && isValidId(templateId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow get: if isOwner(userId) && isValidId(templateId) && (resource == null || existing().ownerId == request.auth.uid) && workspaceExists(userId);
         allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
         allow create: if isOwner(userId) && isValidId(templateId) &&
           isValidUserTemplate(incoming(), userId, templateId) &&
