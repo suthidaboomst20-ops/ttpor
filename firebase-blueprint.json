@@ -1,0 +1,285 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "User Workspace",
+      "description": "Root workspace document for an authenticated OR staff user storing workspace preferences and specialty list.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "fiscalYear": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "autoSave": {
+          "type": "boolean"
+        },
+        "specialtiesList": {
+          "type": "array",
+          "description": "Bounded list of surgical specialty names (max 50 items)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "fiscalYear", "autoSave", "specialtiesList", "createdAt", "updatedAt"]
+    },
+    "SurgeryCase": {
+      "title": "Surgery Case",
+      "description": "Individual patient surgical case record for OR TPP Hub.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": { "type": "string", "maxLength": 32 },
+        "hn": { "type": "string", "maxLength": 64 },
+        "patientName": { "type": "string", "maxLength": 200 },
+        "age": { "type": "number" },
+        "patientType": { "type": "string", "enum": ["IPD", "OPD"], "maxLength": 20 },
+        "patientServiceType": { "type": "string", "enum": ["General", "ODS", "MIS"], "maxLength": 40 },
+        "preOpDiagnosis": { "type": "string", "maxLength": 500 },
+        "postOpDiagnosis": { "type": "string", "maxLength": 500 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "operationSize": { "type": "string", "enum": ["Major", "Minor"], "maxLength": 20 },
+        "urgency": { "type": "string", "enum": ["Elective", "Emergency"], "maxLength": 20 },
+        "surgeon": { "type": "string", "maxLength": 150 },
+        "scrubNurse": { "type": "string", "maxLength": 150 },
+        "circulatingNurse": { "type": "string", "maxLength": 150 },
+        "assistantNurse": { "type": "string", "maxLength": 150 },
+        "operations": { "type": "array", "description": "Bounded list of operations performed (max 30)." },
+        "woundClass": {
+          "type": "string",
+          "enum": ["I Clean", "II Clean contaminated", "III Contaminated", "IV Dirty"],
+          "maxLength": 60
+        },
+        "benefitScheme": { "type": "string", "maxLength": 120 },
+        "timing": { "type": "string", "enum": ["in_hours", "off_hours"], "maxLength": 30 },
+        "prepTime": { "type": "string", "maxLength": 40 },
+        "startTime": { "type": "string", "maxLength": 40 },
+        "endTime": { "type": "string", "maxLength": 40 },
+        "exitTime": { "type": "string", "maxLength": 40 },
+        "surgeryDurationMinutes": { "type": "number" },
+        "serviceDurationMinutes": { "type": "number" },
+        "pathology": { "type": "object" },
+        "followUp": { "type": "object" },
+        "historyLog": { "type": "array", "description": "Bounded audit log (max 100 entries)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "ownerId", "date", "hn", "patientName", "age", "patientType",
+        "preOpDiagnosis", "postOpDiagnosis", "specialty", "operationSize", "urgency",
+        "surgeon", "scrubNurse", "circulatingNurse", "operations", "woundClass",
+        "benefitScheme", "timing", "prepTime", "startTime", "endTime", "exitTime",
+        "surgeryDurationMinutes", "serviceDurationMinutes", "pathology", "followUp",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ProcedureCategory": {
+      "title": "Procedure Category",
+      "description": "Standard surgical procedure category with sub-items and monthly count arrays.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "helperNote": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "items": { "type": "array", "description": "Bounded list of procedure sub-items (max 150)." },
+        "subGroups": { "type": "array", "description": "Bounded list of optional sub-groups (max 30)." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "specialty", "order", "items", "createdAt", "updatedAt"]
+    },
+    "ProcedureMaster": {
+      "title": "Procedure Master",
+      "description": "Master surgical procedure reference record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 64 },
+        "nameTh": { "type": "string", "maxLength": 250 },
+        "nameEn": { "type": "string", "maxLength": 250 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "size": { "type": "string", "enum": ["Major", "Minor"], "maxLength": 20 },
+        "avgDurationMinutes": { "type": "number" },
+        "standardRoomCost": { "type": "number" },
+        "description": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "code", "nameTh", "nameEn", "specialty", "size", "avgDurationMinutes", "standardRoomCost", "createdAt", "updatedAt"]
+    },
+    "IncidentRecord": {
+      "title": "Incident Record",
+      "description": "Clinical safety incident and SSI follow-up surveillance record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "caseId": { "type": "string", "maxLength": 128 },
+        "hn": { "type": "string", "maxLength": 64 },
+        "patientName": { "type": "string", "maxLength": 200 },
+        "eventDate": { "type": "string", "maxLength": 32 },
+        "eventType": { "type": "string", "maxLength": 40 },
+        "category": { "type": "string", "maxLength": 40 },
+        "topic": { "type": "string", "maxLength": 250 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "severity": { "type": "string", "enum": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "maxLength": 5 },
+        "detail": { "type": "string", "maxLength": 2000 },
+        "actionTaken": { "type": "string", "maxLength": 2000 },
+        "reporter": { "type": "string", "maxLength": 150 },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "resolved"], "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "caseId", "hn", "patientName", "eventDate", "eventType", "title", "severity", "detail", "actionTaken", "reporter", "status", "createdAt", "updatedAt"]
+    },
+    "DirectOperationEntry": {
+      "title": "Direct Operation Entry",
+      "description": "Direct HN entry recorded under a surgical operation report row.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fiscalYear": { "type": "string", "enum": ["2570", "2569"], "maxLength": 10 },
+        "monthIdx": { "type": "number" },
+        "opId": { "type": "string", "maxLength": 128 },
+        "opName": { "type": "string", "maxLength": 250 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "hn": { "type": "string", "maxLength": 64 },
+        "patientName": { "type": "string", "maxLength": 200 },
+        "count": { "type": "number" },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "fiscalYear", "monthIdx", "opId", "opName", "specialty", "hn", "count", "createdAt", "updatedAt"]
+    },
+    "CustomOperationItem": {
+      "title": "Custom Operation Item",
+      "description": "User-added custom operation row for surgical operation reports.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 200 },
+        "subGroup": { "type": "string", "maxLength": 200 },
+        "indentLevel": { "type": "number" },
+        "isHeader": { "type": "boolean" },
+        "isTotal": { "type": "boolean" },
+        "monthly": { "type": "array", "description": "12 monthly numeric counts." },
+        "total": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "specialty", "monthly", "total", "createdAt", "updatedAt"]
+    },
+    "OperationAdjustment": {
+      "title": "Operation Adjustment",
+      "description": "Monthly manual count adjustment deltas for an operation item in a fiscal year.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fiscalYear": { "type": "string", "enum": ["2570", "2569"], "maxLength": 10 },
+        "opId": { "type": "string", "maxLength": 128 },
+        "monthly": { "type": "array", "description": "12 monthly numeric deltas." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "fiscalYear", "opId", "monthly", "createdAt", "updatedAt"]
+    },
+    "UserTemplate": {
+      "title": "User Template",
+      "description": "Saved custom autocomplete template for operations, diagnoses, surgeons, nurses, pathology, or specialties.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["operation", "generic"], "maxLength": 20 },
+        "category": { "type": "string", "maxLength": 40 },
+        "text": { "type": "string", "maxLength": 300 },
+        "name": { "type": "string", "maxLength": 300 },
+        "nameEn": { "type": "string", "maxLength": 300 },
+        "nameTh": { "type": "string", "maxLength": 300 },
+        "code": { "type": "string", "maxLength": 40 },
+        "letter": { "type": "string", "maxLength": 5 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "size": { "type": "string", "maxLength": 20 },
+        "woundClass": { "type": "string", "maxLength": 60 },
+        "usedCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "kind", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Root workspace document per verified user."
+    },
+    "/users/{userId}/cases/{caseId}": {
+      "schema": { "$ref": "#/entities/SurgeryCase" },
+      "description": "Individual patient surgical case records owned by the user."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ProcedureCategory" },
+      "description": "Standard procedure categories and sub-item counts owned by the user."
+    },
+    "/users/{userId}/procedures/{procId}": {
+      "schema": { "$ref": "#/entities/ProcedureMaster" },
+      "description": "Master procedure catalog records owned by the user."
+    },
+    "/users/{userId}/incidents/{incidentId}": {
+      "schema": { "$ref": "#/entities/IncidentRecord" },
+      "description": "Clinical incident and SSI surveillance follow-up records owned by the user."
+    },
+    "/users/{userId}/directOperations/{entryId}": {
+      "schema": { "$ref": "#/entities/DirectOperationEntry" },
+      "description": "Direct HN operation report entries owned by the user."
+    },
+    "/users/{userId}/customOperations/{opId}": {
+      "schema": { "$ref": "#/entities/CustomOperationItem" },
+      "description": "Custom user-added operation items owned by the user."
+    },
+    "/users/{userId}/opAdjustments/{adjId}": {
+      "schema": { "$ref": "#/entities/OperationAdjustment" },
+      "description": "Per-operation monthly manual adjustment deltas owned by the user."
+    },
+    "/users/{userId}/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/UserTemplate" },
+      "description": "User-saved autocomplete templates for operations and clinical fields."
+    }
+  }
+}

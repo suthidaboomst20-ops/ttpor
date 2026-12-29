@@ -1,0 +1,6 @@
+{
+  "name": "OR TPP Smart Hub - ระบบสถิติห้องผ่าตัด รพ.ทองผาภูมิ",
+  "description": "ระบบจัดการและติดตามสถิติห้องผ่าตัดโรงพยาบาลทองผาภูมิ Smart Hub บันทึกข้อมูลผู้ป่วย หัตถการ เหตุการณ์ และรายงานผลสถิติสำหรับผู้บริหาร",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,460 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'suthida.boomst20@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Master Gate: Parent workspace must exist for all subcollection access
+    function workspaceExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || (data[field] is number);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidWorkspace(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'fiscalYear', 'autoSave', 'specialtiesList', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'displayName', 'fiscalYear', 'autoSave', 'specialtiesList', 'createdAt', 'updatedAt']) &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.fiscalYear is string && data.fiscalYear.size() >= 4 && data.fiscalYear.size() <= 10 &&
+        data.autoSave is bool &&
+        data.specialtiesList is list && data.specialtiesList.size() <= 50 &&
+        (data.specialtiesList.size() == 0 || (data.specialtiesList[0] is string && data.specialtiesList[0].size() <= 120)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSurgeryCase(data, userId, caseId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'date', 'hn', 'patientName', 'age', 'patientType',
+          'preOpDiagnosis', 'postOpDiagnosis', 'specialty', 'operationSize', 'urgency',
+          'surgeon', 'scrubNurse', 'circulatingNurse', 'operations', 'woundClass',
+          'benefitScheme', 'timing', 'prepTime', 'startTime', 'endTime', 'exitTime',
+          'surgeryDurationMinutes', 'serviceDurationMinutes', 'pathology', 'followUp',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'ownerId', 'date', 'hn', 'patientName', 'age', 'patientType',
+          'patientServiceType', 'preOpDiagnosis', 'postOpDiagnosis', 'specialty',
+          'operationSize', 'urgency', 'surgeon', 'scrubNurse', 'circulatingNurse',
+          'assistantNurse', 'operations', 'woundClass', 'benefitScheme', 'timing',
+          'prepTime', 'startTime', 'endTime', 'exitTime', 'surgeryDurationMinutes',
+          'serviceDurationMinutes', 'pathology', 'followUp', 'historyLog',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && isValidId(data.id) && data.id == caseId &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.date is string && data.date.size() <= 32 &&
+        data.hn is string && data.hn.size() <= 64 &&
+        data.patientName is string && data.patientName.size() <= 200 &&
+        data.age is number && data.age >= 0 && data.age <= 150 &&
+        data.patientType is string && data.patientType.size() <= 20 && data.patientType in ['IPD', 'OPD'] &&
+        (!('patientServiceType' in data) || (data.patientServiceType is string && data.patientServiceType.size() <= 40 && data.patientServiceType in ['General', 'ODS', 'MIS'])) &&
+        data.preOpDiagnosis is string && data.preOpDiagnosis.size() <= 500 &&
+        data.postOpDiagnosis is string && data.postOpDiagnosis.size() <= 500 &&
+        data.specialty is string && data.specialty.size() <= 120 &&
+        data.operationSize is string && data.operationSize.size() <= 20 && data.operationSize in ['Major', 'Minor'] &&
+        data.urgency is string && data.urgency.size() <= 20 && data.urgency in ['Elective', 'Emergency'] &&
+        data.surgeon is string && data.surgeon.size() <= 150 &&
+        data.scrubNurse is string && data.scrubNurse.size() <= 150 &&
+        data.circulatingNurse is string && data.circulatingNurse.size() <= 150 &&
+        isOptionalString(data, 'assistantNurse', 150) &&
+        data.operations is list && data.operations.size() <= 30 &&
+        (data.operations.size() == 0 || data.operations[0] is map) &&
+        data.woundClass is string && data.woundClass.size() <= 60 &&
+        data.woundClass in ['I Clean', 'II Clean contaminated', 'III Contaminated', 'IV Dirty'] &&
+        data.benefitScheme is string && data.benefitScheme.size() <= 120 &&
+        data.timing is string && data.timing.size() <= 30 && data.timing in ['in_hours', 'off_hours'] &&
+        data.prepTime is string && data.prepTime.size() <= 40 &&
+        data.startTime is string && data.startTime.size() <= 40 &&
+        data.endTime is string && data.endTime.size() <= 40 &&
+        data.exitTime is string && data.exitTime.size() <= 40 &&
+        data.surgeryDurationMinutes is number && data.surgeryDurationMinutes >= 0 && data.surgeryDurationMinutes <= 10000 &&
+        data.serviceDurationMinutes is number && data.serviceDurationMinutes >= 0 && data.serviceDurationMinutes <= 10000 &&
+        data.pathology is map && data.pathology.keys().size() <= 10 &&
+        data.followUp is map && data.followUp.keys().size() <= 10 &&
+        (!('historyLog' in data) || (data.historyLog is list && data.historyLog.size() <= 100 && (data.historyLog.size() == 0 || data.historyLog[0] is map))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCategory(data, userId, categoryId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'specialty', 'order', 'items', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'name', 'specialty', 'subtitle', 'helperNote', 'order', 'items', 'subGroups', 'createdAt', 'updatedAt']) &&
+        data.id is string && isValidId(data.id) && data.id == categoryId &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 200 &&
+        data.specialty is string && data.specialty.size() <= 120 &&
+        isOptionalString(data, 'subtitle', 300) &&
+        isOptionalString(data, 'helperNote', 300) &&
+        data.order is number && data.order >= 0 && data.order <= 10000 &&
+        data.items is list && data.items.size() <= 150 &&
+        (data.items.size() == 0 || data.items[0] is map) &&
+        (!('subGroups' in data) || (data.subGroups is list && data.subGroups.size() <= 30 && (data.subGroups.size() == 0 || data.subGroups[0] is map))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProcedureMaster(data, userId, procId) {
+      return data.keys().hasAll(['id', 'ownerId', 'code', 'nameTh', 'nameEn', 'specialty', 'size', 'avgDurationMinutes', 'standardRoomCost', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'code', 'nameTh', 'nameEn', 'specialty', 'size', 'avgDurationMinutes', 'standardRoomCost', 'description', 'createdAt', 'updatedAt']) &&
+        data.id is string && isValidId(data.id) && data.id == procId &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.code is string && data.code.size() <= 64 &&
+        data.nameTh is string && data.nameTh.size() <= 250 &&
+        data.nameEn is string && data.nameEn.size() <= 250 &&
+        data.specialty is string && data.specialty.size() <= 120 &&
+        data.size is string && data.size.size() <= 20 && data.size in ['Major', 'Minor'] &&
+        data.avgDurationMinutes is number && data.avgDurationMinutes >= 0 && data.avgDurationMinutes <= 10000 &&
+        data.standardRoomCost is number && data.standardRoomCost >= 0 && data.standardRoomCost <= 10000000 &&
+        isOptionalString(data, 'description', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidIncident(data, userId, incidentId) {
+      return data.keys().hasAll(['id', 'ownerId', 'caseId', 'hn', 'patientName', 'eventDate', 'eventType', 'title', 'severity', 'detail', 'actionTaken', 'reporter', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'caseId', 'hn', 'patientName', 'eventDate', 'eventType', 'category', 'topic', 'title', 'severity', 'detail', 'actionTaken', 'reporter', 'status', 'createdAt', 'updatedAt']) &&
+        data.id is string && isValidId(data.id) && data.id == incidentId &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.caseId is string && data.caseId.size() <= 128 &&
+        data.hn is string && data.hn.size() <= 64 &&
+        data.patientName is string && data.patientName.size() <= 200 &&
+        data.eventDate is string && data.eventDate.size() <= 32 &&
+        data.eventType is string && data.eventType.size() <= 40 &&
+        isOptionalString(data, 'category', 40) &&
+        isOptionalString(data, 'topic', 250) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 250 &&
+        data.severity is string && data.severity.size() <= 5 && data.severity in ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'] &&
+        data.detail is string && data.detail.size() <= 2000 &&
+        data.actionTaken is string && data.actionTaken.size() <= 2000 &&
+        data.reporter is string && data.reporter.size() <= 150 &&
+        data.status is string && data.status.size() <= 30 && data.status in ['pending', 'in_progress', 'resolved'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDirectOperation(data, userId, entryId) {
+      return data.keys().hasAll(['id', 'ownerId', 'fiscalYear', 'monthIdx', 'opId', 'opName', 'specialty', 'hn', 'count', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'fiscalYear', 'monthIdx', 'opId', 'opName', 'specialty', 'hn', 'patientName', 'count', 'note', 'createdAt', 'updatedAt']) &&
+        data.id is string && isValidId(data.id) && data.id == entryId &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.fiscalYear is string && data.fiscalYear.size() <= 10 && data.fiscalYear in ['2570', '2569'] &&
+        data.monthIdx is number && data.monthIdx >= 0 && data.monthIdx <= 11 &&
+        data.opId is string && data.opId.size() <= 128 &&
+        data.opName is string && data.opName.size() <= 250 &&
+        data.specialty is string && data.specialty.size() <= 120 &&
+        data.hn is string && data.hn.size() <= 64 &&
+        isOptionalString(data, 'patientName', 200) &&
+        data.count is number && data.count >= 0 && data.count <= 10000 &&
+        isOptionalString(data, 'note', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCustomOperation(data, userId, opId) {
+      return data.keys().hasAll(['id', 'ownerId', 'name', 'specialty', 'monthly', 'total', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'name', 'specialty', 'category', 'subGroup', 'indentLevel', 'isHeader', 'isTotal', 'monthly', 'total', 'createdAt', 'updatedAt']) &&
+        data.id is string && isValidId(data.id) && data.id == opId &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 250 &&
+        data.specialty is string && data.specialty.size() <= 120 &&
+        isOptionalString(data, 'category', 200) &&
+        isOptionalString(data, 'subGroup', 200) &&
+        isOptionalNumber(data, 'indentLevel') &&
+        isOptionalBool(data, 'isHeader') &&
+        isOptionalBool(data, 'isTotal') &&
+        data.monthly is list && data.monthly.size() == 12 && data.monthly[0] is number &&
+        data.total is number && data.total >= 0 && data.total <= 1000000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOperationAdjustment(data, userId, adjId) {
+      return data.keys().hasAll(['id', 'ownerId', 'fiscalYear', 'opId', 'monthly', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'fiscalYear', 'opId', 'monthly', 'createdAt', 'updatedAt']) &&
+        data.id is string && isValidId(data.id) && data.id == adjId &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.fiscalYear is string && data.fiscalYear.size() <= 10 && data.fiscalYear in ['2570', '2569'] &&
+        data.opId is string && data.opId.size() <= 128 &&
+        data.monthly is list && data.monthly.size() == 12 && data.monthly[0] is number &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserTemplate(data, userId, templateId) {
+      return data.keys().hasAll(['id', 'ownerId', 'kind', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'ownerId', 'kind', 'category', 'text', 'name', 'nameEn', 'nameTh', 'code', 'letter', 'specialty', 'size', 'woundClass', 'usedCount', 'createdAt', 'updatedAt']) &&
+        data.id is string && isValidId(data.id) && data.id == templateId &&
+        data.ownerId is string && isValidId(data.ownerId) && data.ownerId == userId &&
+        data.kind is string && data.kind.size() <= 20 && data.kind in ['operation', 'generic'] &&
+        isOptionalString(data, 'category', 40) &&
+        isOptionalString(data, 'text', 300) &&
+        isOptionalString(data, 'name', 300) &&
+        isOptionalString(data, 'nameEn', 300) &&
+        isOptionalString(data, 'nameTh', 300) &&
+        isOptionalString(data, 'code', 40) &&
+        isOptionalString(data, 'letter', 5) &&
+        isOptionalString(data, 'specialty', 120) &&
+        isOptionalString(data, 'size', 20) &&
+        isOptionalString(data, 'woundClass', 60) &&
+        isOptionalNumber(data, 'usedCount') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Match Blocks (Exhaustive across firebase-blueprint.json)
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId) && existing().ownerId == request.auth.uid;
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId) &&
+        isValidWorkspace(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) && isValidId(userId) &&
+        isValidWorkspace(incoming(), userId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'fiscalYear', 'autoSave', 'specialtiesList', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      match /cases/{caseId} {
+        allow get: if isOwner(userId) && isValidId(caseId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow create: if isOwner(userId) && isValidId(caseId) &&
+          isValidSurgeryCase(incoming(), userId, caseId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isOwner(userId) && isValidId(caseId) &&
+          isValidSurgeryCase(incoming(), userId, caseId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'date', 'hn', 'patientName', 'age', 'patientType', 'patientServiceType',
+              'preOpDiagnosis', 'postOpDiagnosis', 'specialty', 'operationSize', 'urgency',
+              'surgeon', 'scrubNurse', 'circulatingNurse', 'assistantNurse', 'operations',
+              'woundClass', 'benefitScheme', 'timing', 'prepTime', 'startTime', 'endTime',
+              'exitTime', 'surgeryDurationMinutes', 'serviceDurationMinutes', 'pathology',
+              'followUp', 'historyLog', 'updatedAt'
+            ])
+          );
+        allow delete: if isOwner(userId) && isValidId(caseId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+      }
+
+      match /categories/{categoryId} {
+        allow get: if isOwner(userId) && isValidId(categoryId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow create: if isOwner(userId) && isValidId(categoryId) &&
+          isValidCategory(incoming(), userId, categoryId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isOwner(userId) && isValidId(categoryId) &&
+          isValidCategory(incoming(), userId, categoryId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'specialty', 'subtitle', 'helperNote', 'order', 'items', 'subGroups', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(categoryId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+      }
+
+      match /procedures/{procId} {
+        allow get: if isOwner(userId) && isValidId(procId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow create: if isOwner(userId) && isValidId(procId) &&
+          isValidProcedureMaster(incoming(), userId, procId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isOwner(userId) && isValidId(procId) &&
+          isValidProcedureMaster(incoming(), userId, procId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['code', 'nameTh', 'nameEn', 'specialty', 'size', 'avgDurationMinutes', 'standardRoomCost', 'description', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(procId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+      }
+
+      match /incidents/{incidentId} {
+        allow get: if isOwner(userId) && isValidId(incidentId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow create: if isOwner(userId) && isValidId(incidentId) &&
+          isValidIncident(incoming(), userId, incidentId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isOwner(userId) && isValidId(incidentId) &&
+          isValidIncident(incoming(), userId, incidentId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            isAdmin() ||
+            (
+              existing().status != 'resolved' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'caseId', 'hn', 'patientName', 'eventDate', 'eventType', 'category',
+                'topic', 'title', 'severity', 'detail', 'actionTaken', 'reporter',
+                'status', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isOwner(userId) && isValidId(incidentId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+      }
+
+      match /directOperations/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow create: if isOwner(userId) && isValidId(entryId) &&
+          isValidDirectOperation(incoming(), userId, entryId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isOwner(userId) && isValidId(entryId) &&
+          isValidDirectOperation(incoming(), userId, entryId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['fiscalYear', 'monthIdx', 'opId', 'opName', 'specialty', 'hn', 'patientName', 'count', 'note', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(entryId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+      }
+
+      match /customOperations/{opId} {
+        allow get: if isOwner(userId) && isValidId(opId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow create: if isOwner(userId) && isValidId(opId) &&
+          isValidCustomOperation(incoming(), userId, opId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isOwner(userId) && isValidId(opId) &&
+          isValidCustomOperation(incoming(), userId, opId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'specialty', 'category', 'subGroup', 'indentLevel', 'isHeader', 'isTotal', 'monthly', 'total', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(opId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+      }
+
+      match /opAdjustments/{adjId} {
+        allow get: if isOwner(userId) && isValidId(adjId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow create: if isOwner(userId) && isValidId(adjId) &&
+          isValidOperationAdjustment(incoming(), userId, adjId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isOwner(userId) && isValidId(adjId) &&
+          isValidOperationAdjustment(incoming(), userId, adjId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['monthly', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(adjId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+      }
+
+      match /templates/{templateId} {
+        allow get: if isOwner(userId) && isValidId(templateId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow list: if isOwner(userId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+        allow create: if isOwner(userId) && isValidId(templateId) &&
+          isValidUserTemplate(incoming(), userId, templateId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId);
+        allow update: if isOwner(userId) && isValidId(templateId) &&
+          isValidUserTemplate(incoming(), userId, templateId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(userId) &&
+          (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['category', 'text', 'name', 'nameEn', 'nameTh', 'code', 'letter', 'specialty', 'size', 'woundClass', 'usedCount', 'updatedAt'])
+          );
+        allow delete: if isOwner(userId) && isValidId(templateId) && existing().ownerId == request.auth.uid && workspaceExists(userId);
+      }
+    }
+  }
+}

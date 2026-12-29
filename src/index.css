@@ -1,0 +1,328 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Prompt', 'Kanit', 'IBM Plex Sans Thai', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.01em;
+    font-size: 15px;
+    line-height: 1.6;
+    background-color: #f8faf8; /* Clean Soothing Soft Matcha Oat Milk Tone */
+    color: #1a2d1f; /* Deep Forest/Slate Readable Text */
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Kanit', 'Prompt', 'Outfit', sans-serif;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .font-display {
+    font-family: 'Kanit', 'Prompt', 'Outfit', sans-serif;
+  }
+
+  .font-prompt {
+    font-family: 'Prompt', sans-serif;
+  }
+
+  .font-kanit {
+    font-family: 'Kanit', sans-serif;
+  }
+
+  .font-num {
+    font-family: 'Plus Jakarta Sans', 'Outfit', 'Prompt', sans-serif;
+    font-feature-settings: 'tnum' on, 'lnum' on;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+/* Eye-Care Clean Background (พื้นหลังสีเขียวมัทฉะพาสเทลสีสว่าง สะอาดตา นุ่มนวล ถนอมสายตา) */
+.clean-eyecare-bg, .matcha-oat-bg {
+  background: #f4f8f5;
+}
+
+.matcha-oat-sidebar {
+  background: #edf6ef;
+  border-color: #d2e7d6;
+}
+
+.eyecare-panel, .matcha-card {
+  background: #ffffff;
+  border: 1px solid #d8ebd9;
+  box-shadow: 0 4px 20px -2px rgba(45, 95, 55, 0.05);
+}
+
+.matcha-header {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #d6ebd9;
+}
+
+.dark .dark-eyecare-bg {
+  background: #f4f8f5;
+}
+
+.dark .matcha-oat-sidebar {
+  background: #edf6ef;
+  border-color: #d2e7d6;
+}
+
+.dark .eyecare-panel, .dark .matcha-card {
+  background: #ffffff;
+  border: 1px solid #d8ebd9;
+  box-shadow: 0 4px 20px -2px rgba(45, 95, 55, 0.05);
+}
+
+.dark .matcha-header {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: #d6ebd9;
+}
+
+/* 3D Icons & Dimensional Badges (ไอคอนแบบสามมิติโทนเขียวมัทฉะและนมโอ๊ต) */
+.icon-3d {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1rem;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateZ(0);
+}
+
+.icon-3d::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 2px;
+  right: 2px;
+  height: 45%;
+  border-radius: 0.85rem 0.85rem 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.icon-3d-matcha {
+  background: radial-gradient(circle at 30% 20%, #68a371 0%, #3e6d45 55%, #234228 100%);
+  box-shadow: 
+    0 8px 18px -3px rgba(62, 109, 69, 0.45),
+    0 3px 6px -1px rgba(62, 109, 69, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(167, 243, 178, 0.5);
+  color: #ffffff;
+}
+
+.icon-3d-oat {
+  background: radial-gradient(circle at 30% 20%, #ded0b7 0%, #b89f77 55%, #6e5836 100%);
+  box-shadow: 
+    0 8px 18px -3px rgba(184, 159, 119, 0.45),
+    0 3px 6px -1px rgba(184, 159, 119, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(246, 241, 231, 0.5);
+  color: #ffffff;
+}
+
+.icon-3d-cyan {
+  background: radial-gradient(circle at 30% 20%, #22d3ee 0%, #0891b2 55%, #164e63 100%);
+  box-shadow: 
+    0 8px 18px -3px rgba(6, 182, 212, 0.45),
+    0 3px 6px -1px rgba(6, 182, 212, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(165, 243, 252, 0.5);
+  color: #ffffff;
+}
+
+.icon-3d-teal {
+  background: radial-gradient(circle at 30% 20%, #2dd4bf 0%, #0d9488 55%, #134e4a 100%);
+  box-shadow: 
+    0 8px 18px -3px rgba(20, 184, 166, 0.45),
+    0 3px 6px -1px rgba(20, 184, 166, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(153, 246, 228, 0.5);
+  color: #ffffff;
+}
+
+.icon-3d-emerald {
+  background: radial-gradient(circle at 30% 20%, #34d399 0%, #059669 55%, #064e3b 100%);
+  box-shadow: 
+    0 8px 18px -3px rgba(16, 185, 129, 0.45),
+    0 3px 6px -1px rgba(16, 185, 129, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(167, 243, 208, 0.5);
+  color: #ffffff;
+}
+
+.icon-3d-amber {
+  background: radial-gradient(circle at 30% 20%, #fcd34d 0%, #d97706 55%, #78350f 100%);
+  box-shadow: 
+    0 8px 18px -3px rgba(245, 158, 11, 0.45),
+    0 3px 6px -1px rgba(245, 158, 11, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(253, 230, 138, 0.5);
+  color: #ffffff;
+}
+
+.icon-3d-rose {
+  background: radial-gradient(circle at 30% 20%, #fb7185 0%, #e11d48 55%, #881337 100%);
+  box-shadow: 
+    0 8px 18px -3px rgba(244, 63, 94, 0.45),
+    0 3px 6px -1px rgba(244, 63, 94, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(254, 205, 211, 0.5);
+  color: #ffffff;
+}
+
+.icon-3d-purple {
+  background: radial-gradient(circle at 30% 20%, #c084fc 0%, #9333ea 55%, #581c87 100%);
+  box-shadow: 
+    0 8px 18px -3px rgba(168, 85, 247, 0.45),
+    0 3px 6px -1px rgba(168, 85, 247, 0.25),
+    inset 0 2px 2px rgba(255, 255, 255, 0.6),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(233, 213, 255, 0.5);
+  color: #ffffff;
+}
+
+.icon-3d:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.icon-3d:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* 3D Pushable Buttons */
+.btn-3d-primary {
+  background: linear-gradient(180deg, #06b6d4 0%, #0891b2 50%, #0e7490 100%);
+  box-shadow: 
+    0 4px 0 #155e75,
+    0 6px 14px rgba(6, 182, 212, 0.35);
+  transition: all 0.15s ease;
+}
+.btn-3d-primary:hover {
+  background: linear-gradient(180deg, #22d3ee 0%, #06b6d4 50%, #0891b2 100%);
+  box-shadow: 
+    0 4px 0 #155e75,
+    0 8px 20px rgba(6, 182, 212, 0.45);
+  transform: translateY(-1px);
+}
+.btn-3d-primary:active {
+  box-shadow: 
+    0 1px 0 #155e75,
+    0 2px 6px rgba(6, 182, 212, 0.2);
+  transform: translateY(3px);
+}
+
+/* Modern Trade & High-End Healthcare Aesthetics */
+.modern-glass-card {
+  background: #ffffff;
+  border: 1px solid #d8ebd9;
+  box-shadow: 0 4px 20px -2px rgba(45, 95, 55, 0.05);
+}
+
+.dark .modern-glass-card {
+  background: #ffffff;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #d8ebd9;
+  box-shadow: 0 4px 20px -2px rgba(45, 95, 55, 0.05);
+}
+
+/* Soft luminous glow & Leading Hospital Surgical Suite Aesthetics */
+.glow-teal {
+  box-shadow: 0 0 25px -5px rgba(20, 184, 166, 0.25);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25);
+}
+
+.glow-indigo {
+  box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.25);
+}
+
+.surgical-monitor-glass {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(6, 78, 92, 0.92) 50%, rgba(15, 23, 42, 0.96) 100%);
+  border: 1px solid rgba(6, 182, 212, 0.35);
+  box-shadow: 0 10px 40px -10px rgba(6, 182, 212, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.surgical-cleanroom-card {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  box-shadow: 0 4px 25px -2px rgba(14, 165, 233, 0.08);
+}
+
+.dark .surgical-cleanroom-card {
+  background: rgba(8, 18, 38, 0.92);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(14, 165, 233, 0.25);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6), 0 0 15px -2px rgba(14, 165, 233, 0.15);
+}
+
+.surgical-lamp-glow {
+  position: relative;
+}
+.surgical-lamp-glow::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(6, 182, 212, 0.4), rgba(16, 185, 129, 0.4));
+  z-index: -1;
+  filter: blur(8px);
+  opacity: 0.7;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.65);
+}
+
+/* Print Styles for Executive Report */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-page {
+    page-break-after: always;
+  }
+}
